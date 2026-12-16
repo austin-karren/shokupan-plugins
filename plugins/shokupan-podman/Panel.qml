@@ -567,16 +567,17 @@ Panel {
     // glyph at roughly half the size of its neighbours.
     text: root.listError !== "" ? Model.GLYPH.alert : Model.GLYPH.podman
     labelText: root.countInBar && !vertical && root.listError === "" ? String(root.runningCount) : ""
-    slotSize: labelText !== ""
-      ? Style.bar.iconSlot + Math.ceil(countMetrics.advanceWidth) + Style.space(4)
-      : Style.bar.iconSlot
-
-    TextMetrics {
-      id: countMetrics
-      font.family: button.fontFamily
-      font.pixelSize: button.fontSize
-      text: button.labelText
-    }
+    // SHOKUPAN: BarIconButton has owned the label's width since Omarchy
+    // 4.6.1 (fixedWidth: slotSize + labelExtent) -- it adds the count's
+    // painted width and its own optically-centered gap on top of whatever
+    // slotSize is passed in. Before that, fixedWidth was bare slotSize and
+    // this plugin had to size the label's room itself; doing both now
+    // double-counts the label, padding the slot by roughly the count's
+    // width a second time. Leaving slotSize at the plain icon size lets
+    // BarIconButton's own labelExtent math own this entirely, so a future
+    // retune of that formula upstream is inherited for free instead of
+    // needing a hand-recomputed offset here again.
+    slotSize: Style.bar.iconSlot
     active: root.runningCount > 0 || root.barUrgent
     // Green is "running and sound". The bar's urgent colour is reserved for
     // a failing podman or a container that needs attention.
